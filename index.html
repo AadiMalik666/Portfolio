@@ -6,6 +6,9 @@
   <title>Abdul Ahad Razaq | Founder of Qortron</title>
   <meta name="description" content="Portfolio of Abdul Ahad Razaq, founder of Qortron and computer science student. AI agents, web apps, games and systems projects.">
   <meta name="theme-color" content="#090a0d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Oxanium:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,10 +28,12 @@
 
   <main>
     <section class="hero" id="home">
+      <canvas id="field" aria-hidden="true"></canvas>
       <div class="hero-text">
         <h1>Abdul Ahad Razaq</h1>
         <p class="role">Founder of <a href="https://qortron.vercel.app" target="_blank" rel="noopener">Qortron</a></p>
-        <p class="lead">I build AI agents, web apps and games. I lead the AI team at my software company and study computer science at Bahria University.</p>
+        <p class="build">I build <span id="swap">AI agents, web apps and games</span></p>
+        <p class="lead">I lead the AI team at my software company and study computer science at Bahria University.</p>
         <div class="actions">
           <a class="btn solid" href="#projects">See my projects</a>
           <a class="btn line" href="#contact">Hire me</a>
@@ -39,6 +44,8 @@
         <p class="globe-note" id="globe-note">Each point is a project. Drag to turn, select one to open it.</p>
       </div>
     </section>
+
+    <div class="belt" role="group" aria-label="Technologies I use"><ul><li>Python</li><li>React</li><li>TypeScript</li><li>FastAPI</li><li>LangGraph</li><li>Node.js</li><li>three.js</li><li>C++</li><li>SQL</li><li>Supabase</li><li>WebSockets</li><li>Tailwind CSS</li></ul><ul aria-hidden="true"><li>Python</li><li>React</li><li>TypeScript</li><li>FastAPI</li><li>LangGraph</li><li>Node.js</li><li>three.js</li><li>C++</li><li>SQL</li><li>Supabase</li><li>WebSockets</li><li>Tailwind CSS</li></ul></div>
 
     <section class="band about" id="about">
       <div class="portrait"><img src="assets/abdul-ahad.webp" width="863" height="960" loading="lazy" alt="Abdul Ahad Razaq in a navy suit and red tie"></div>

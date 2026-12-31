@@ -1,4 +1,5 @@
 const GROUPS = { all: "All", ai: "AI", web: "Web", games: "Games", systems: "Systems and tools" };
+const COLORS = { ai: "#f5b942", web: "#5fd4f4", games: "#ff7d6b", systems: "#9be27a" };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -13,6 +14,7 @@ const grid = document.getElementById("grid");
 const cards = PROJECTS.map((p) => {
   const card = el("article", "card" + (p.big ? " big" : ""));
   card.id = "p-" + p.id;
+  card.style.setProperty("--tone", COLORS[p.group]);
   card.tabIndex = -1;
 
   if (p.image) {
@@ -56,6 +58,7 @@ Object.entries(GROUPS).forEach(([key, label]) => {
   const b = el("button", "", label);
   b.type = "button";
   b.dataset.group = key;
+  if (COLORS[key]) b.style.setProperty("--tone", COLORS[key]);
   const total = key === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.group === key).length;
   b.append(el("span", "", String(total)));
   b.addEventListener("click", () => setGroup(key));
@@ -86,6 +89,107 @@ function openProject(i) {
   cards[i].scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
   cards[i].focus({ preventScroll: true });
 }
+
+/* ---------- Intro: letters arrive one by one, and the "I build" line changes ---------- */
+if (!calm.matches) {
+  const h1 = document.querySelector(".hero h1");
+  const words = h1.textContent.split(" ");
+  h1.setAttribute("aria-label", words.join(" "));
+  h1.textContent = "";
+  let n = 0;
+  words.forEach((word, i) => {
+    const box = el("span", "word");
+    box.setAttribute("aria-hidden", "true");
+    [...word].forEach((ch) => { const c = el("span", "ch", ch); c.style.animationDelay = 0.1 + n++ * 0.045 + "s"; box.append(c); });
+    h1.append(box, i < words.length - 1 ? " " : "");
+  });
+
+  const swap = document.getElementById("swap");
+  const lines = ["AI agents", "web apps", "3D games", "online stores", "voice tools"];
+  const line = swap.parentElement;
+  const said = el("span", "sr", line.textContent);
+  const shown = el("span");
+  shown.setAttribute("aria-hidden", "true");
+  while (line.firstChild) shown.append(line.firstChild);
+  line.append(said, shown);
+  let k = 0, chars = 0, back = false;
+  swap.textContent = "";
+  swap.classList.add("typing");
+  (function type() {
+    const full = lines[k];
+    chars += back ? -1 : 1;
+    swap.textContent = full.slice(0, chars);
+    let wait = back ? 35 : 75;
+    if (!back && chars === full.length) { back = true; wait = 1700; }
+    else if (back && chars === 0) { back = false; k = (k + 1) % lines.length; wait = 250; }
+    setTimeout(type, wait);
+  })();
+}
+
+/* ---------- Particle landscape behind the intro ---------- */
+(function field() {
+  const canvas = document.getElementById("field");
+  const ctx = canvas.getContext("2d");
+  const hero = canvas.parentElement;
+  const TONES = ["#ffe3a3", "#5fd4f4", "#f5b942"];
+  const batch = Array.from({ length: 27 }, () => []);
+  let w = 0, h = 0, t = 0, last = 0, on = true, frame = 0, mx = 0, aim = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const cols = w < 700 ? 44 : 92, rows = 34, horizon = h * 0.56;
+    for (let r = 0; r < rows; r++) {
+      const z = 1 + (rows - r - ((t * 0.9) % 1)) * 0.17; // rows drift toward the viewer
+      const row = r + Math.floor(t * 0.9) * -1;
+      const near = 1 / z;
+      for (let c = 0; c < cols; c++) {
+        const u = c / (cols - 1) - 0.5;
+        const wave = Math.sin(c * 0.33 + t * 0.8) * 0.5 + Math.cos(row * 0.55 + c * 0.14) * 0.6;
+        const x = w / 2 + (u * 2.7 - mx * 0.18) * w * near;
+        if (x < -4 || x > w + 4) continue;
+        const y = horizon + (h * 0.62 - wave * h * 0.1) * near;
+        const crest = Math.max(0, (wave + 1.1) / 2.2);
+        const fade = Math.min(1, Math.max(0, (y / h - 0.6) / 0.16)) * Math.min(1, Math.max(0, (1 - y / h) / 0.08));
+        const level = Math.round(Math.min(1, near * 1.25) * (0.22 + crest * 0.95) * fade * 8);
+        if (level < 1) continue;
+        const tone = crest > 0.72 ? 0 : u > 0.08 ? 1 : 2;
+        const size = 0.9 + near * 2.3;
+        batch[tone * 9 + Math.min(8, level)].push(x, y, size);
+      }
+    }
+    // One fill per colour and brightness is far cheaper than one per particle.
+    batch.forEach((dots, n) => {
+      if (!dots.length) return;
+      ctx.globalAlpha = (n % 9) / 8;
+      ctx.fillStyle = TONES[Math.floor(n / 9)];
+      ctx.beginPath();
+      for (let i = 0; i < dots.length; i += 3) ctx.rect(dots[i], dots[i + 1], dots[i + 2], dots[i + 2]);
+      ctx.fill();
+      dots.length = 0;
+    });
+    ctx.globalAlpha = 1;
+  }
+  function tick(now) {
+    frame = 0;
+    if (now - last > 30) { // about 30 drawings a second is smooth enough for a slow wave
+      t += Math.min(60, now - last) / 1000;
+      last = now;
+      mx += (aim - mx) * 0.08;
+      draw();
+    }
+    if (on && !calm.matches) ask();
+  }
+  const ask = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  new ResizeObserver(() => {
+    const d = Math.min(devicePixelRatio || 1, 1.25);
+    w = hero.clientWidth; h = hero.clientHeight;
+    canvas.width = w * d; canvas.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }).observe(hero);
+  hero.addEventListener("pointermove", (e) => { aim = e.clientX / w - 0.5; });
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) ask(); }).observe(hero);
+  calm.addEventListener("change", ask);
+})();
 
 /* ---------- Motion ---------- */
 if (!calm.matches) {
@@ -193,8 +297,29 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     joins.forEach(([i, j]) => {
       const lit = hover >= 0 && PROJECTS[hover].group === PROJECTS[i].group;
       const depth = (screen[i].z + screen[j].z + 2) / 4;
-      ctx.strokeStyle = "rgba(245,185,66," + (lit ? 0.35 + depth * 0.5 : 0.05 + depth * 0.25) + ")";
+      ctx.globalAlpha = lit ? 0.4 + depth * 0.5 : 0.06 + depth * 0.32;
+      ctx.strokeStyle = COLORS[PROJECTS[i].group];
       ctx.beginPath(); ctx.moveTo(screen[i].x, screen[i].y); ctx.lineTo(screen[j].x, screen[j].y); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    // Two orbits, each with a satellite and a fading tail.
+    [[0.42, 1.16, 5200, COLORS.ai], [-0.62, 1.25, 7600, COLORS.web]].forEach(([tilt, far, time, tone]) => {
+      const at = (a) => {
+        const x = Math.cos(a) * far, z = Math.sin(a) * far;
+        return { x: w / 2 + (x * Math.cos(tilt) - z * 0.3 * Math.sin(tilt)) * R * grow, y: h / 2 + (x * Math.sin(tilt) + z * 0.3 * Math.cos(tilt)) * R * grow };
+      };
+      ctx.strokeStyle = "rgba(236,232,222,.1)";
+      ctx.beginPath();
+      for (let k = 0; k <= 90; k++) { const p = at((k / 90) * Math.PI * 2); k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+      ctx.stroke();
+      const head = (clock / time) * Math.PI * 2;
+      ctx.fillStyle = tone;
+      for (let k = 22; k >= 0; k--) {
+        const p = at(head - k * 0.035);
+        ctx.globalAlpha = (1 - k / 23) ** 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, k ? 1.6 : 3.4, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     });
     if (!calm.matches) joins.forEach(([i, j], n) => {
       const t = (clock / 2600 + n * 0.37) % 3; // each line lights up one third of the time
@@ -208,14 +333,20 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     screen.forEach((s, i) => {
       const depth = (s.z + 1) / 2;
       ctx.globalAlpha = i === hover ? 1 : 0.2 + depth * 0.8;
-      ctx.fillStyle = i === hover ? "#fff" : "#f5b942";
+      ctx.fillStyle = i === hover ? "#fff" : COLORS[PROJECTS[i].group];
+      if (depth > 0.5) {
+        const a = ctx.globalAlpha;
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.arc(s.x, s.y, PROJECTS[i].big ? 13 : 8, 0, 7); ctx.fill();
+        ctx.globalAlpha = a;
+      }
       ctx.beginPath();
       ctx.arc(s.x, s.y, (PROJECTS[i].big ? 4.5 : 2.8) * (0.6 + depth * 0.6) + (i === hover ? 3 : 0), 0, 7);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
     // Name the four big projects when they face the viewer, and the hovered one.
-    ctx.font = "500 13px 'Segoe UI', sans-serif";
+    ctx.font = "500 13px 'Exo 2', 'Segoe UI', sans-serif";
     screen.forEach((s, i) => {
       if (i !== hover && !(PROJECTS[i].big && s.z > 0.25 && hover < 0)) return;
       const name = PROJECTS[i].name;
@@ -243,7 +374,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     const box = canvas.getBoundingClientRect();
     const d = Math.min(devicePixelRatio || 1, 2);
     w = box.width; h = box.height;
-    R = Math.min(w, h) * 0.39;
+    R = Math.min(w, h) * 0.385;
     canvas.width = w * d; canvas.height = h * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     draw();
