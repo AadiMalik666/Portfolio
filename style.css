@@ -5,8 +5,8 @@
   --text: #f3efe5;
   --soft: #aaa9a5;
   --gold: #f5b942;
-  --display: "Michroma", "Segoe UI", sans-serif;
-  --body: "Albert Sans", "Segoe UI", sans-serif;
+  --display: "Segoe UI", sans-serif;
+  --body: "Segoe UI", sans-serif;
   --edge: clamp(20px, 5vw, 80px);
   --cut: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
@@ -18,8 +18,8 @@ a { color: var(--gold); text-underline-offset: 4px; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 img, canvas { display: block; max-width: 100%; }
 h1, h2, h3 { font-weight: 400; line-height: 1.2; text-wrap: balance; }
-h1, h2 { font-family: var(--display); }
-h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+h1, h2 { font-family: var(--display); font-weight: 700; }
+h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 h3 { font-size: 1.3rem; font-weight: 600; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: fixed; left: 16px; top: -80px; z-index: 20; background: var(--gold); color: #14100a; padding: 10px 18px; }
@@ -27,7 +27,7 @@ h3 { font-size: 1.3rem; font-weight: 600; }
 
 /* Header */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 68px; padding: 0 var(--edge); background: rgba(9, 10, 13, .92); border-bottom: 1px solid var(--line); }
-.brand { font-family: var(--display); font-size: .95rem; color: var(--gold); text-decoration: none; }
+.brand { font-family: var(--display); font-size: 1.3rem; font-weight: 700; color: var(--gold); text-decoration: none; }
 nav { display: flex; align-items: center; gap: 32px; }
 nav a { color: var(--text); text-decoration: none; font-size: 1rem; padding: 8px 0; }
 nav a:hover { color: var(--gold); }
@@ -43,7 +43,7 @@ nav a:hover { color: var(--gold); }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; min-height: min(calc(100svh - 68px), 820px); padding: 32px var(--edge); }
-.hero h1 { font-size: clamp(2rem, 4.5vw, 4.1rem); line-height: 1.15; }
+.hero h1 { text-wrap: wrap; font-size: clamp(2.5rem, 5.2vw, 4.8rem); font-weight: 800; line-height: 1.1; }
 .role { font-size: clamp(1.25rem, 2vw, 1.7rem); font-weight: 500; margin-top: 20px; }
 .lead { font-size: clamp(1.1rem, 1.5vw, 1.35rem); color: var(--soft); max-width: 34em; margin: 16px 0 36px; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; }

@@ -34,7 +34,7 @@ const PROJECTS = [
     tech: ["Python", "FastAPI", "Neural voices"],
     links: [["Open", "https://voxora-voice-generator.vercel.app"], ["Code", "https://github.com/AadiMalik666/Voxora-Voice-Generator"]] },
 
-  { id: "visionmate", name: "VisionMate AI", group: "ai",
+  { id: "visionmate", name: "VisionMate AI", group: "ai", image: "visionmate",
     kind: "University prototype",
     text: "An assistant for visually impaired people. A camera sees the surroundings, AI models interpret them, and the computer describes them aloud. Works offline after setup.",
     tech: ["Python", "Computer vision", "Speech"],
@@ -51,7 +51,7 @@ const PROJECTS = [
     text: "50 browser games on one website, from racing and strategy to puzzles and online chess. Most games build a new level each time.",
     tech: ["React", "TypeScript", "SQL"], links: [] },
 
-  { id: "lifeline", name: "LifeLine AI", group: "ai",
+  { id: "lifeline", name: "LifeLine AI", group: "ai", image: "lifeline",
     kind: "Emergency help",
     text: "Turns what you see in an emergency into a clear report to read to 1122, with sourced first-aid steps, in English and Urdu. It does not replace calling for help.",
     tech: ["React", "Python", "Offline first"], links: [] },
@@ -68,7 +68,7 @@ const PROJECTS = [
     tech: ["Python", "A* search", "Tkinter"],
     links: [["Code", "https://github.com/AadiMalik666/Parkmind-AI"]] },
 
-  { id: "email-sorter", name: "Smart Email Sorter", group: "ai",
+  { id: "email-sorter", name: "Smart Email Sorter", group: "ai", image: "email-sorter",
     kind: "Machine learning tool",
     text: "Sorts unread Gmail into queries, complaints and urgent messages with a locally trained model. It replies to routine mail and stars urgent mail for a person.",
     tech: ["Python", "TF-IDF", "Naive Bayes", "IMAP"],
@@ -103,7 +103,7 @@ const PROJECTS = [
     tech: ["React", "FastAPI", "LangGraph", "Groq"],
     links: [["Code", "https://github.com/AadiMalik666/ReactChatbot"]] },
 
-  { id: "mall-agent", name: "Mall Social Media Agent", group: "ai",
+  { id: "mall-agent", name: "Mall Social Media Agent", group: "ai", image: "mall-agent",
     kind: "AI agent",
     text: "Plans and drafts posts for a shopping mall and checks them against real prices and offers. The agent can only draft; people approve and publish.",
     tech: ["FastAPI", "React", "SQLite"], links: [] },
@@ -165,14 +165,14 @@ const PROJECTS = [
     tech: ["Requirements", "UML", "Testing"],
     links: [["Documents", "https://github.com/AadiMalik666/sen220-smart-parking-documentation"]] },
 
-  { id: "codealpha", name: "CodeAlpha tasks", group: "systems",
+  { id: "codealpha", name: "CodeAlpha tasks", group: "systems", image: "codealpha",
     kind: "Python internship work",
     text: "Four small programs: file automation, Hangman, a stock portfolio tracker and a chatbot.",
     tech: ["Python"],
     links: [["Code", "https://github.com/AadiMalik666/codealpha_tasks"]] },
 
-  { id: "photography", name: "Photography Portfolio", group: "web",
-    kind: "Website template",
+  { id: "photography", name: "Photography Portfolio", group: "web", image: "photography",
+    kind: "Website for a photographer",
     text: "A dark, minimal portfolio for a photographer, with galleries and small animations.",
     tech: ["HTML", "CSS", "JavaScript"],
     links: [["Code", "https://github.com/AadiMalik666/Fahad-Rasool-Portfolio"]] },

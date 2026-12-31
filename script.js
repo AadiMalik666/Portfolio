@@ -167,7 +167,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     });
     ctx.globalAlpha = 1;
     // Name the four big projects when they face the viewer, and the hovered one.
-    ctx.font = "500 13px 'Albert Sans', 'Segoe UI', sans-serif";
+    ctx.font = "500 13px 'Segoe UI', sans-serif";
     screen.forEach((s, i) => {
       if (i !== hover && !(PROJECTS[i].big && s.z > 0.25 && hover < 0)) return;
       const name = PROJECTS[i].name;
