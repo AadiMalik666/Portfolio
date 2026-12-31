@@ -70,14 +70,52 @@ function setGroup(key, quiet) {
     if (on) shown++;
   });
   filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === key)));
-  if (!quiet) count.textContent = shown + " projects shown";
+  if (quiet) return;
+  count.textContent = shown + " projects shown";
+  if (calm.matches) return;
+  cards.filter((c) => !c.hidden).forEach((c, i) => {
+    c.classList.remove("wait");
+    c.animate([{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], { duration: 380, delay: Math.min(i, 8) * 40, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+  });
 }
 setGroup("all", true);
 
 function openProject(i) {
   if (cards[i].hidden) setGroup("all");
+  cards[i].classList.remove("wait");
   cards[i].scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
   cards[i].focus({ preventScroll: true });
+}
+
+/* ---------- Motion ---------- */
+if (!calm.matches) {
+  // Items below the fold wait, then rise in as they are reached.
+  const items = document.querySelectorAll(".band h2, .filters, .card, .portrait, .about-text > p, .about-text > .btn, .sub, .edu li, .rows > div, .services article, .contact > div > p, .ways li, #contact-form");
+  const seen = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      e.target.style.transitionDelay = i * 70 + "ms";
+      e.target.classList.remove("wait");
+      seen.unobserve(e.target);
+      setTimeout(() => { e.target.style.transitionDelay = ""; e.target.classList.remove("rise"); }, 900 + i * 70);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach((n) => {
+    if (n.getBoundingClientRect().top < innerHeight) return;
+    n.classList.add("rise", "wait");
+    seen.observe(n);
+  });
+
+  // Cards lean toward the cursor, with a glow that follows it.
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) cards.forEach((c) => {
+    c.addEventListener("pointermove", (e) => {
+      const b = c.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      c.style.setProperty("--x", x * 100 + "%");
+      c.style.setProperty("--y", y * 100 + "%");
+      c.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 5}deg)`;
+    });
+    c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+  });
 }
 
 /* ---------- Menu ---------- */
@@ -117,7 +155,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   });
 
   let w = 0, h = 0, R = 0, yaw = 0.4, pitch = -0.32, hover = -1, drag = null, moved = 0;
-  let visible = true, frame = 0, last = 0, screen = [];
+  let visible = true, frame = 0, last = 0, screen = [], grow = calm.matches ? 1 : 0, clock = 0;
 
   const turn = (p) => {
     const x = p.x * Math.cos(yaw) + p.z * Math.sin(yaw);
@@ -125,7 +163,8 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     const y = p.y * Math.cos(pitch) - z * Math.sin(pitch);
     const z2 = p.y * Math.sin(pitch) + z * Math.cos(pitch);
     const k = 1 / (1 - z2 * 0.22);
-    return { x: w / 2 + x * R * k, y: h / 2 + y * R * k, z: z2 };
+    const r = R * (1 - (1 - grow) ** 3);
+    return { x: w / 2 + x * r * k, y: h / 2 + y * r * k, z: z2 };
   };
   const ring = (fn) => {
     let prev = null;
@@ -157,6 +196,15 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
       ctx.strokeStyle = "rgba(245,185,66," + (lit ? 0.35 + depth * 0.5 : 0.05 + depth * 0.25) + ")";
       ctx.beginPath(); ctx.moveTo(screen[i].x, screen[i].y); ctx.lineTo(screen[j].x, screen[j].y); ctx.stroke();
     });
+    if (!calm.matches) joins.forEach(([i, j], n) => {
+      const t = (clock / 2600 + n * 0.37) % 3; // each line lights up one third of the time
+      if (t > 1) return;
+      const a = screen[i], b = screen[j];
+      ctx.globalAlpha = Math.sin(t * Math.PI) * (0.25 + 0.75 * ((a.z + b.z + 2) / 4));
+      ctx.fillStyle = "#fff3d6";
+      ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 1.9, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
     screen.forEach((s, i) => {
       const depth = (s.z + 1) / 2;
       ctx.globalAlpha = i === hover ? 1 : 0.2 + depth * 0.8;
@@ -182,7 +230,10 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     frame = 0;
     const dt = Math.min(50, t - last || 16);
     last = t;
-    if (!drag && hover < 0 && !calm.matches) yaw += dt * 0.00013;
+    clock += dt;
+    grow = Math.min(1, grow + dt / 1500);
+    if (calm.matches) grow = 1;
+    if (!drag && hover < 0 && !calm.matches) yaw += dt * (0.00013 + 0.0016 * (1 - grow));
     draw();
     if (visible && !calm.matches) ask();
   }

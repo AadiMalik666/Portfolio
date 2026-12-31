@@ -118,6 +118,31 @@ form .btn { align-self: flex-start; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 32px var(--edge); border-top: 1px solid var(--line); color: var(--soft); }
 
+/* Motion. Everything here is off when the visitor prefers reduced motion. */
+.card { position: relative; transition: transform .25s ease-out; }
+.card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(380px circle at var(--x, 50%) var(--y, 50%), rgba(245, 185, 66, .16), transparent 70%); }
+.card:hover::after { opacity: 1; }
+.btn { background-image: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .45) 50%, transparent 60%); background-size: 260% 100%; background-position: 130% 0; transition: background-color .2s, color .2s, background-position .6s; }
+.btn:hover { background-position: -40% 0; }
+nav a:not(.nav-cta), nav .nav-cta { background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 2px no-repeat; transition: background-size .3s, color .2s; }
+nav a:hover { background-size: 100% 2px; }
+.portrait { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { transition: opacity .7s, translate .7s cubic-bezier(.2, .7, .2, 1); }
+  .wait { opacity: 0; translate: 0 36px; }
+  .hero-text > * { animation: enter .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .hero-text > :nth-child(2) { animation-delay: .15s; }
+  .hero-text > :nth-child(3) { animation-delay: .28s; }
+  .hero-text > :nth-child(4) { animation-delay: .4s; }
+  .portrait::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%; pointer-events: none; background: linear-gradient(transparent, rgba(245, 185, 66, .22)); border-bottom: 1px solid var(--gold); animation: scan 7s ease-in-out infinite; }
+  @supports (animation-timeline: scroll()) {
+    .top::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--gold); transform-origin: 0 50%; animation: progress linear both; animation-timeline: scroll(root); }
+  }
+}
+@keyframes enter { from { opacity: 0; translate: 0 32px; } }
+@keyframes scan { 0% { transform: translateY(-110%); } 45%, 100% { transform: translateY(480%); } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 @media (max-width: 1050px) {
   .card, .card.big { grid-column: span 3; }
 }
