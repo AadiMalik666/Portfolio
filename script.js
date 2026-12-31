@@ -8,14 +8,15 @@ const el = (tag, cls, text) => {
 };
 
 /* ---------- Project cards ---------- */
+PROJECTS.sort((a, b) => !!b.image - !!a.image); // photos first
 const grid = document.getElementById("grid");
 const cards = PROJECTS.map((p) => {
   const card = el("article", "card" + (p.big ? " big" : ""));
   card.id = "p-" + p.id;
   card.tabIndex = -1;
 
-  const pic = el("div", "pic");
   if (p.image) {
+    const pic = el("div", "pic");
     const img = el("img");
     img.loading = "lazy";
     img.width = 1120;
@@ -23,10 +24,7 @@ const cards = PROJECTS.map((p) => {
     img.alt = "Screenshot of " + p.name;
     img.src = "assets/projects/" + p.image + ".webp";
     pic.append(img);
-  } else {
-    pic.classList.add("plate");
-    pic.setAttribute("aria-hidden", "true");
-    pic.append(el("span", "", p.plate));
+    card.append(pic);
   }
 
   const body = el("div", "body");
@@ -45,7 +43,7 @@ const cards = PROJECTS.map((p) => {
     });
     body.append(links);
   }
-  card.append(pic, body);
+  card.append(body);
   grid.append(card);
   return card;
 });
