@@ -443,7 +443,7 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     status.textContent = "Message sent. Thank you, I'll reply soon.";
   } catch {
-    status.textContent = "The message was not sent. Try again, or email malikahad257@gmail.com.";
+    status.textContent = "The message was not sent. Try again, or email aahadrazaq@gmail.com.";
   } finally {
     btn.disabled = false;
   }

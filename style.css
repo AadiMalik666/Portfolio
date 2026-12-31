@@ -99,7 +99,7 @@ nav a:hover { color: var(--gold); }
 
 /* About */
 .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-.portrait { background: linear-gradient(#1b1e25, #2b2415); clip-path: var(--cut); padding-top: 24px; }
+.portrait { clip-path: var(--cut); }
 .portrait img { width: 100%; height: auto; }
 .about-text > p { text-wrap: pretty; color: #cfccc4; margin-top: 22px; max-width: 62ch; font-size: 1.1rem; }
 .about-text .btn { margin-top: 30px; }
