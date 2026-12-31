@@ -15,7 +15,6 @@ const cards = PROJECTS.map((p) => {
   const card = el("article", "card" + (p.big ? " big" : ""));
   card.id = "p-" + p.id;
   card.style.setProperty("--tone", COLORS[p.group]);
-  card.tabIndex = -1;
 
   if (p.image) {
     const pic = el("div", "pic");
@@ -32,7 +31,12 @@ const cards = PROJECTS.map((p) => {
   const body = el("div", "body");
   const tech = el("ul", "tech");
   p.tech.forEach((t) => tech.append(el("li", "", t)));
-  body.append(el("h3", "", p.name), el("p", "kind", p.kind), el("p", "text", p.text), tech);
+  const title = el("h3");
+  const open = el("button", "open", p.name);
+  open.type = "button";
+  open.setAttribute("aria-haspopup", "dialog");
+  title.append(open);
+  body.append(title, el("p", "kind", p.kind), el("p", "text", p.text), tech);
   if (p.links.length) {
     const links = el("p", "links");
     p.links.forEach(([label, url]) => {
@@ -46,6 +50,8 @@ const cards = PROJECTS.map((p) => {
     body.append(links);
   }
   card.append(body);
+  // The whole card opens the project; its own links keep working.
+  card.addEventListener("click", (e) => { if (!e.target.closest("a")) openProject(PROJECTS.indexOf(p)); });
   grid.append(card);
   return card;
 });
@@ -83,12 +89,47 @@ function setGroup(key, quiet) {
 }
 setGroup("all", true);
 
+/* ---------- Project viewer ---------- */
+const viewer = document.getElementById("viewer");
+const part = (id) => document.getElementById("v-" + id);
+let current = 0;
 function openProject(i) {
-  if (cards[i].hidden) setGroup("all");
-  cards[i].classList.remove("wait");
-  cards[i].scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
-  cards[i].focus({ preventScroll: true });
+  current = i;
+  const p = PROJECTS[i];
+  viewer.style.setProperty("--tone", COLORS[p.group]);
+  part("img").src = "assets/projects/" + p.image + ".webp";
+  part("img").alt = "Screenshot of " + p.name;
+  part("img").hidden = !p.image;
+  part("name").textContent = p.name;
+  part("kind").textContent = p.kind;
+  part("text").textContent = p.text;
+  part("tech").replaceChildren(...p.tech.map((t) => el("li", "", t)));
+  const names = { Open: "Open the website", Code: "View the source code", Documents: "View the documents" };
+  part("links").replaceChildren(...p.links.map(([label, url], n) => {
+    const a = el("a", "btn " + (n ? "line" : "solid"), names[label] || label);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }));
+  if (!viewer.open) viewer.showModal();
+  viewer.scrollTop = 0;
+  if (!calm.matches) [part("img"), viewer.querySelector(".v-body")].forEach((n, k) =>
+    n.animate([{ opacity: 0, translate: "0 24px" }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: k * 90, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
 }
+function step(by) {
+  let i = current;
+  do i = (i + by + PROJECTS.length) % PROJECTS.length; while (cards[i].hidden && i !== current);
+  openProject(i);
+}
+part("prev").addEventListener("click", () => step(-1));
+part("next").addEventListener("click", () => step(1));
+part("close").addEventListener("click", () => viewer.close());
+viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
+viewer.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
 
 /* ---------- Intro: letters arrive one by one, and the "I build" line changes ---------- */
 if (!calm.matches) {
@@ -105,7 +146,7 @@ if (!calm.matches) {
   });
 
   const swap = document.getElementById("swap");
-  const lines = ["AI agents", "web apps", "3D games", "online stores", "voice tools"];
+  const lines = ["AI agents", "web apps", "voice tools", "simulators", "games"];
   const line = swap.parentElement;
   const said = el("span", "sr", line.textContent);
   const shown = el("span");
