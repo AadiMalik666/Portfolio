@@ -146,7 +146,7 @@ if (!calm.matches) {
   });
 
   const swap = document.getElementById("swap");
-  const lines = ["AI agents", "web apps", "voice tools", "simulators", "games"];
+  const lines = ["AI agents", "web apps", "voice tools", "simulators", "3D games"];
   const line = swap.parentElement;
   const said = el("span", "sr", line.textContent);
   const shown = el("span");

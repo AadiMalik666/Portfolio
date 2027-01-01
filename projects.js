@@ -5,6 +5,23 @@
    links: source code only for repositories that are public on GitHub
    big:   true gives the card a double-width place at the top           */
 const PROJECTS = [
+  { id: "nexusos", name: "NexusOS", group: "ai", big: true, image: "nexusos",
+    kind: "Qortron product, in development",
+    text: "Runs a shop from one place: sales, stock, suppliers, staff and money, in English and Urdu. AI agents prepare purchase orders and reminders, and a person approves each one.",
+    tech: ["React", "FastAPI", "SQL", "AI agents"],
+    links: [] },
+
+  { id: "agentforge", name: "AgentForge", group: "ai", big: true, image: "agentforge",
+    kind: "Qortron product",
+    text: "Lets a business build its own AI assistant without programming. Add price lists and rules, test the answers, then put it on a website. Each answer names the document it came from.",
+    tech: ["FastAPI", "AI agents", "SQL"],
+    links: [] },
+
+  { id: "titan-arena", name: "Titan Arena", group: "games", big: true, image: "titan-arena",
+    kind: "3D browser game",
+    text: "Two action games on one site: a one-on-one fighter and a five-against-five shooter. Play the computer, a friend by room code, or a quick match. The server decides every hit.",
+    tech: ["TypeScript", "three.js", "WebSockets", "Node.js"], links: [] },
+
   { id: "voxora", name: "Voxora", group: "ai", big: true, image: "voxora",
     kind: "Text-to-speech",
     text: "Turns text into speech with 101 characters in 32 languages, including Urdu, English, Hindi and Arabic, and saves it as an MP3.",
@@ -23,19 +40,19 @@ const PROJECTS = [
     tech: ["Python", "A* search", "Tkinter"],
     links: [["Code", "https://github.com/AadiMalik666/Parkmind-AI"]] },
 
-  { id: "sync-visualizer", name: "Synchronization Visualizer", group: "systems", big: true, image: "sync-visualizer",
+  { id: "sync-visualizer", name: "Synchronization Visualizer", group: "systems", image: "sync-visualizer",
     kind: "University team project",
     text: "Real POSIX threads compete for shared resources while you watch who works, waits or deadlocks. Built by a team of three.",
     tech: ["C", "POSIX threads", "Python"],
     links: [["Code", "https://github.com/AadiMalik666/Synchronization-Visualizer"]] },
 
-  { id: "neocore", name: "NeoCore-16", group: "systems", big: true, image: "neocore",
+  { id: "neocore", name: "NeoCore-16", group: "systems", image: "neocore",
     kind: "University team project",
     text: "A 16-bit CPU simulator with its own instruction set, a two-pass assembler, single-step debugging and performance charts.",
     tech: ["Python", "Assembly", "Matplotlib"],
     links: [["Code", "https://github.com/AadiMalik666/NeoCore-16"]] },
 
-  { id: "chatbot", name: "AI Chatbot", group: "ai", big: true, image: "chatbot",
+  { id: "chatbot", name: "AI Chatbot", group: "ai", image: "chatbot",
     kind: "Full-stack app",
     text: "Chat with a Llama model, keep several conversations and upload PDFs for context.",
     tech: ["React", "FastAPI", "LangGraph", "Groq"],
